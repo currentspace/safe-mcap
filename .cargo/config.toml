@@ -1,0 +1,16 @@
+# Builds of this crate for a small aarch64 Linux device: musl, and a kernel
+# without io_uring. These settings apply when cargo is run inside this
+# directory; they do nothing for a project that depends on the crate.
+
+[alias]
+# The most compact build: LZ4 only, no io_uring backend, optimized for size,
+# one static file. `cargo small-aarch64` builds the library and
+# `safe-mcap-check`.
+#
+# Needs a toolchain with the target installed and nothing else, no C
+# compiler: rustup target add aarch64-unknown-linux-musl
+small-aarch64 = "build --profile small --target aarch64-unknown-linux-musl --no-default-features --features lz4"
+
+[target.aarch64-unknown-linux-musl]
+# The linker that ships inside the Rust toolchain.
+linker = "rust-lld"

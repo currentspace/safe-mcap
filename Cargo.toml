@@ -1,0 +1,58 @@
+[package]
+name = "safe-mcap"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.87"
+description = "MCAP reader and writer with no unsafe code, pure-Rust compression, and io_uring file I/O on Linux"
+readme = "README.md"
+repository = "https://github.com/currentspace/safe-mcap"
+keywords = ["mcap", "robotics", "io-uring", "logging"]
+categories = ["encoding", "filesystem", "science::robotics"]
+
+[features]
+default = ["lz4", "zstd", "io-uring"]
+# LZ4 frame compression via lz4_flex, built in its forbid(unsafe_code) mode.
+lz4 = ["dep:lz4_flex"]
+# Zstandard compression via ruzstd (pure Rust).
+zstd = ["dep:ruzstd"]
+# Completion-based file I/O on a dedicated thread: io_uring on Linux, falling
+# back to epoll plus a thread pool where io_uring is unavailable.
+io-uring = ["dep:compio", "dep:flume"]
+
+[dependencies]
+lz4_flex = { version = "0.14", default-features = false, features = ["std", "safe-encode", "safe-decode", "frame"], optional = true }
+ruzstd = { version = "0.9", default-features = false, features = ["std"], optional = true }
+compio = { version = "0.19", default-features = false, features = ["runtime", "fs", "io", "io-uring", "polling"], optional = true }
+flume = { version = "0.12", default-features = false, features = ["async"], optional = true }
+
+[dev-dependencies]
+# The reference implementation, used only to cross-check file compatibility.
+mcap = "0.26"
+
+# The recovery tests cut a file at thousands of offsets; unoptimized they
+# take minutes.
+[profile.test]
+opt-level = 2
+
+[profile.test.package."*"]
+opt-level = 2
+
+[profile.release]
+debug = "line-tables-only"
+
+[profile.bench]
+debug = "line-tables-only"
+
+# The smallest binaries, for an embedded target. Size is chosen over speed
+# throughout; `.cargo/config.toml` has the one-word build that uses it.
+# A profile only applies to the workspace being built, so a project that
+# depends on this crate copies these settings into its own manifest.
+[profile.small]
+inherits = "release"
+# "s" came out smaller than "z" here, as well as faster.
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+debug = false
