@@ -5,6 +5,7 @@ edition = "2024"
 rust-version = "1.87"
 description = "MCAP reader and writer with no unsafe code, pure-Rust compression, and io_uring file I/O on Linux"
 readme = "README.md"
+license = "MIT OR Apache-2.0"
 repository = "https://github.com/currentspace/safe-mcap"
 keywords = ["mcap", "robotics", "io-uring", "logging"]
 categories = ["encoding", "filesystem", "science::robotics"]

@@ -162,3 +162,9 @@ It is a binary and not an example because examples also build the dev-dependenci
 - A reader that spans segments. Open one reader per segment; `Live::open` picks the right index for each.
 - Lookup of a message by anything other than time and topic. MCAP's indexes hold a timestamp and an offset per message, nothing else.
 - Hardware CRC-32. The table-driven implementation measured about 3.6 GiB/s on the Apple silicon machine used for development; every byte written is covered by up to two CRCs, which is what limits uncompressed writing.
+
+## License
+
+Licensed under either of the [Apache License, Version 2.0](LICENSE-APACHE) or the [MIT license](LICENSE-MIT), at your option.
+
+Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in this crate by you, as defined in the Apache-2.0 license, shall be dual licensed as above, without any additional terms or conditions.
